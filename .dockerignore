@@ -1,0 +1,50 @@
+﻿# Git history
+.git
+.git/**
+
+# Environment files and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Python environments and caches
+.venv/
+venv/
+**/.venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+
+# Node dependencies and build output
+node_modules/
+**/node_modules/
+frontend/dist/
+**/dist/
+
+# Private uploads and local storage
+private_storage/
+**/private_storage/
+
+# Backups and local database artifacts
+*.bak
+*.bak.*
+**/*.bak
+**/*.bak.*
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+
+# Local IDE files
+.vscode/
+.idea/
+
+# Development-only and assessment artifacts
+backend/app/services/dev_user.py
+fixtures/public_cases.csv
+fixtures/manifest_notice.tmp
+fixtures/documents/_write_test.txt

@@ -1,0 +1,97 @@
+# ============================================================
+# Environment variables and secrets
+# ============================================================
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# ============================================================
+# Python environments
+# ============================================================
+.venv/
+venv/
+backend/venv/
+backend/.venv/
+
+# ============================================================
+# Python generated files
+# ============================================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ============================================================
+# Node / frontend
+# ============================================================
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+dist-ssr/
+
+# ============================================================
+# Uploaded files and private storage
+# ============================================================
+private_storage/
+**/private_storage/
+uploads/
+**/uploads/
+
+# ============================================================
+# Database backups / dumps
+# ============================================================
+*.sql
+*.dump
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+
+# ============================================================
+# Logs
+# ============================================================
+*.log
+logs/
+
+# ============================================================
+# IDE / operating system
+# ============================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Temporary files and timestamped source backups
+# ============================================================
+*.tmp
+*.temp
+*.bak_*
+
+# Local source backups
+_backups/
+**/_backups/
+
+# Backup folders and backup copies
+**/*backup*/
+**/*-backup-*/
+**/*.backup*
+**/*.bak*
+
+# Keep the required PostgreSQL pgvector initialization script
+!database/init/*.sql
+
+# Exclude assessment-only and temporary fixture files
+fixtures/public_cases.csv
+fixtures/documents/_write_test.txt
+
+# Local development-only helper
+backend/app/services/dev_user.py

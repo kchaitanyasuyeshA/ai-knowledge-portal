@@ -1,0 +1,23 @@
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: knowledge_portal_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: knowledge_portal
+      POSTGRES_USER: portal_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal_user -d knowledge_portal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

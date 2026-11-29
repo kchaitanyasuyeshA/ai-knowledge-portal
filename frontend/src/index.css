@@ -1,0 +1,229 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #182230;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* =========================================
+   KNOWLEDGEHUB - THEME SYSTEM
+   ========================================= */
+
+/* Light Theme */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --primary: #5b5feF;
+  --primary-dark: #4847d6;
+  --text: #182230;
+  --muted: #718096;
+  --border: #e5eaf2;
+  --surface: #ffffff;
+  --background: #f5f7fb;
+  --danger: #c03945;
+
+  --surface-elevated: #ffffff;
+  --surface-muted: #f0f2f8;
+  --text-secondary: #64748b;
+  --sidebar-bg: #172033;
+  --sidebar-text: #dce3f2;
+  --shadow-soft: 0 8px 24px rgba(25, 35, 60, 0.06);
+  --focus-ring: rgba(91, 95, 239, 0.22);
+}
+
+/* Midnight Theme */
+html[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --primary: #9aa7ff;
+  --primary-dark: #7c8aff;
+  --text: #e8ecf8;
+  --muted: #a0aac0;
+  --border: #303a50;
+  --surface: #1d2639;
+  --background: #111827;
+  --danger: #ff7b86;
+
+  --surface-elevated: #253149;
+  --surface-muted: #202b40;
+  --text-secondary: #b5bfd3;
+  --sidebar-bg: #0b1220;
+  --sidebar-text: #dce3f2;
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --focus-ring: rgba(154, 167, 255, 0.25);
+}
+
+/* Forest Theme */
+html[data-theme="forest"] {
+  color-scheme: dark;
+
+  --primary: #34a879;
+  --primary-dark: #25865b;
+  --text: #e5f2e9;
+  --muted: #a2b9aa;
+  --border: #2d493b;
+  --surface: #1b3025;
+  --background: #102219;
+  --danger: #ff8b80;
+
+  --surface-elevated: #24402f;
+  --surface-muted: #1d3829;
+  --text-secondary: #b7cbbd;
+  --sidebar-bg: #0b1b12;
+  --sidebar-text: #dcebe0;
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --focus-ring: rgba(52, 168, 121, 0.25);
+}
+
+/* Warm Theme */
+html[data-theme="warm"] {
+  color-scheme: light;
+
+  --primary: #d97856;
+  --primary-dark: #bd6043;
+  --text: #3e302a;
+  --muted: #8c756a;
+  --border: #ead9ce;
+  --surface: #fffcf8;
+  --background: #f8f0e8;
+  --danger: #be4b49;
+
+  --surface-elevated: #ffffff;
+  --surface-muted: #f3e8df;
+  --text-secondary: #806b60;
+  --sidebar-bg: #382c29;
+  --sidebar-text: #f5e9df;
+  --shadow-soft: 0 8px 24px rgba(75, 48, 35, 0.08);
+  --focus-ring: rgba(217, 120, 86, 0.24);
+}
+
+/* Apply the selected theme to the main document */
+html[data-theme] body {
+  color: var(--text);
+  background-color: var(--background);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+
+
+/* =========================================
+   SHADCN UI - KNOWLEDGEHUB THEME BRIDGE
+   ========================================= */
+
+html[data-theme] {
+  --ui-background: var(--background);
+  --ui-foreground: var(--text);
+
+  --ui-card: var(--surface);
+  --ui-card-foreground: var(--text);
+
+  --ui-popover: var(--surface-elevated);
+  --ui-popover-foreground: var(--text);
+
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: #ffffff;
+
+  --ui-secondary: var(--surface-muted);
+  --ui-secondary-foreground: var(--text);
+
+  --ui-muted: var(--surface-muted);
+  --ui-muted-foreground: var(--text-secondary);
+
+  --ui-accent: var(--surface-muted);
+  --ui-accent-foreground: var(--text);
+
+  --ui-destructive: var(--danger);
+  --ui-border: var(--border);
+  --ui-input: var(--border);
+  --ui-ring: var(--primary);
+
+  --radius: 0.625rem;
+}
+
+/* Improve primary button text contrast in dark themes */
+html[data-theme="midnight"],
+html[data-theme="forest"] {
+  --ui-primary-foreground: #102219;
+}
+
+/* Tailwind v4 semantic color mappings */
+/* stylelint-disable at-rule-no-unknown -- @theme is a Tailwind v4 directive. */
+/* css-lint-disable */
+theme inline {
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+
+  --color-card: var(--ui-card);
+  --color-card-foreground: var(--ui-card-foreground);
+
+  --color-popover: var(--ui-popover);
+  --color-popover-foreground: var(--ui-popover-foreground);
+
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+
+  --color-secondary: var(--ui-secondary);
+  --color-secondary-foreground: var(--ui-secondary-foreground);
+
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+
+  --color-accent: var(--ui-accent);
+  --color-accent-foreground: var(--ui-accent-foreground);
+
+  --color-destructive: var(--ui-destructive);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-input);
+  --color-ring: var(--ui-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+/* stylelint-enable at-rule-no-unknown */
+/* css-lint-enable */

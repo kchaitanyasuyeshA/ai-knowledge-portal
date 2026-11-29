@@ -1,0 +1,110 @@
+
+.admin-employee-document-modal {
+  width: min(760px, calc(100vw - 32px));
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.admin-employee-owner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 18px 0;
+  background: #f5f7fb;
+  border: 1px solid #e5e9f2;
+  border-radius: 10px;
+}
+
+.admin-employee-owner span {
+  color: #697386;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-employee-owner strong {
+  color: #26334b;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.admin-employee-content-section {
+  margin: 20px 0;
+}
+
+.admin-employee-content-section h3 {
+  margin: 0 0 10px;
+  color: #26334b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-employee-content {
+  padding: 16px;
+  color: #46536a;
+  background: #f8f9fc;
+  border: 1px solid #e6eaf1;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-employee-raw-content {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.admin-status-badge.ready {
+  color: #16834b;
+  background: #eaf8f0;
+}
+
+.admin-status-badge.ready > span {
+  background: #22a05a;
+}
+
+.admin-status-badge.processing {
+  color: #986400;
+  background: #fff6df;
+}
+
+.admin-status-badge.processing > span {
+  background: #e4a629;
+}
+
+.admin-status-badge.failed {
+  color: #bd3434;
+  background: #fff0f0;
+}
+
+.admin-status-badge.failed > span {
+  background: #d84a4a;
+}
+
+@media (max-width: 700px) {
+  .admin-employee-document-modal {
+    width: calc(100vw - 20px);
+    max-height: 92vh;
+  }
+
+  .admin-employee-content {
+    padding: 12px;
+  }
+}
+
+/* =========================================================
+   EMPLOYEE UPLOAD MODAL SECTION HEADING CONTRAST FIX
+   Targets only the two headings inside the Employee Uploads View modal.
+   ========================================================= */
+
+html[data-theme="dark"] .admin-employee-document-modal .admin-employee-content-section > h3,
+html[data-theme="midnight"] .admin-employee-document-modal .admin-employee-content-section > h3 {
+  color: #f1f5ff !important;
+  -webkit-text-fill-color: #f1f5ff !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+}
+
+/* End EMPLOYEE UPLOAD MODAL SECTION HEADING CONTRAST FIX */

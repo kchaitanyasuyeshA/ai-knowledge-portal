@@ -3,6 +3,7 @@ import { apiRequest } from "./client"
 import type {
   CompanyPolicy,
   CompanyPolicyListResponse,
+  CompanyPolicyUpdateRequest,
   EmployeeCompanyPolicyListResponse,
 } from "../types/companyPolicy"
 
@@ -16,6 +17,22 @@ export async function getAdminCompanyPolicies():
   Promise<CompanyPolicyListResponse> {
   return apiRequest<CompanyPolicyListResponse>(
     ADMIN_POLICIES_ENDPOINT,
+  )
+}
+
+export async function updateAdminCompanyPolicy(
+  policyId: string,
+  updates: CompanyPolicyUpdateRequest,
+): Promise<CompanyPolicy> {
+  return apiRequest<CompanyPolicy>(
+    `${ADMIN_POLICIES_ENDPOINT}/${encodeURIComponent(policyId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
   )
 }
 

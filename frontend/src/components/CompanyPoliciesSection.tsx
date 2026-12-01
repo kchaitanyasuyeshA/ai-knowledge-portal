@@ -6,6 +6,7 @@ import {
   Download,
   FileText,
   Search,
+  Settings2,
   Upload,
 } from "lucide-react"
 
@@ -13,11 +14,13 @@ import {
   downloadAdminCompanyPolicy,
   getAdminCompanyPolicies,
   publishCompanyPolicy,
+  updateAdminCompanyPolicy,
   uploadCompanyPolicy,
 } from "../api/companyPolicies"
 
 import type {
   CompanyPolicy,
+  CompanyPolicyUpdateRequest,
   PolicyPublicationStatus,
 } from "../types/companyPolicy"
 

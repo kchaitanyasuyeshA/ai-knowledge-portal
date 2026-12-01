@@ -12,6 +12,8 @@ export interface CompanyPolicy {
   file_name: string
   policy_category: string | null
   publication_status: PolicyPublicationStatus
+  access_level: "employee" | "admin"
+  active: boolean
   file_size_bytes: number | null
   mime_type: string | null
   uploaded_by: string | null
@@ -23,6 +25,11 @@ export interface CompanyPolicy {
 export interface CompanyPolicyListResponse {
   policies: CompanyPolicy[]
   total: number
+}
+
+export interface CompanyPolicyUpdateRequest {
+  active?: boolean
+  access_level?: "employee" | "admin"
 }
 
 export interface EmployeeCompanyPolicy {

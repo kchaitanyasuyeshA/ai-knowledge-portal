@@ -13,7 +13,9 @@ def list_documents(db: Session) -> list[Document]:
     """Return all documents ordered by document ID."""
 
     return db.scalars(
-        select(Document).order_by(Document.document_id)
+        select(Document)
+        .where(Document.document_type == "knowledge")
+        .order_by(Document.document_id)
     ).all()
 
 

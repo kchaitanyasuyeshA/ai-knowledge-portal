@@ -39,12 +39,14 @@ export async function downloadAdminEmployeeDocument(
 ): Promise<void> {
   const token = sessionStorage.getItem("access_token")
 
-  const apiBase =
+  const apiBase = (
     import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+  ).replace(/\/+$/, "")
 
   const response = await fetch(
     `${apiBase}${BASE_URL}/${encodeURIComponent(document.id)}/download`,
     {
+      method: "GET",
       headers: token
         ? { Authorization: `Bearer ${token}` }
         : {},
@@ -52,27 +54,30 @@ export async function downloadAdminEmployeeDocument(
   )
 
   if (!response.ok) {
-    throw new Error(
-      response.status === 404
-        ? "The original document could not be found."
-        : "Unable to download the document. Please try again.",
-    )
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("You are not authorized to download this document.")
+    }
+
+    if (response.status === 404) {
+      throw new Error("The original document could not be found.")
+    }
+
+    throw new Error("Unable to download the document. Please try again.")
   }
 
   const blob = await response.blob()
   const objectUrl = URL.createObjectURL(blob)
-  const link = documentElement()
 
-  link.href = objectUrl
-  link.download = document.original_filename
+  try {
+    const link = window.document.createElement("a")
 
-  window.document.body.appendChild(link)
-  link.click()
-  link.remove()
+    link.href = objectUrl
+    link.download = document.original_filename
 
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-}
-
-function documentElement(): HTMLAnchorElement {
-  return window.document.createElement("a")
+    window.document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+  }
 }

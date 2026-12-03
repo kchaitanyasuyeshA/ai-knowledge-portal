@@ -26,6 +26,11 @@ import {
   updateAdminDocument,
   deleteAdminDocument,
 } from "../api/admin"
+import {
+  deleteAdminCompanyPolicy,
+  getAdminCompanyPolicy,
+  updateAdminCompanyPolicy,
+} from "../api/companyPolicies"
 
 import { ApiError } from "../api/client"
 import { useAuth } from "../context/AuthContext"
@@ -127,11 +132,21 @@ function AdminDocuments() {
     setIsDetailsLoading(true)
 
     try {
-      const details = await getAdminDocument(document.document_id)
+      const details = document.document_type === "policy"
+        ? await getAdminCompanyPolicy(document.id)
+        : await getAdminDocument(document.document_id)
+      const selected: AdminDocument = {
+        ...document,
+        title: details.title,
+        version: details.version,
+        active: details.active,
+        access_level: details.access_level,
+        file_name: details.file_name,
+      }
 
-      setSelectedDocument(details)
-      setEditActive(details.active)
-      setEditAccess(details.access_level)
+      setSelectedDocument(selected)
+      setEditActive(selected.active)
+      setEditAccess(selected.access_level)
     } catch (err) {
       setSaveError(
         err instanceof ApiError
@@ -179,10 +194,14 @@ function AdminDocuments() {
     setSaveSuccess("")
 
     try {
-      const updated = await updateAdminDocument(
-        selectedDocument.document_id,
-        updates,
-      )
+      const updatedDetails = selectedDocument.document_type === "policy"
+        ? await updateAdminCompanyPolicy(selectedDocument.id, updates)
+        : await updateAdminDocument(selectedDocument.document_id, updates)
+      const updated: AdminDocument = {
+        ...selectedDocument,
+        active: updatedDetails.active,
+        access_level: updatedDetails.access_level,
+      }
 
       setSelectedDocument(updated)
       setEditActive(updated.active)
@@ -224,7 +243,11 @@ function AdminDocuments() {
     setDeleteError("")
 
     try {
-      await deleteAdminDocument(documentToDelete.document_id)
+      if (documentToDelete.document_type === "policy") {
+        await deleteAdminCompanyPolicy(documentToDelete.id)
+      } else {
+        await deleteAdminDocument(documentToDelete.document_id)
+      }
 
       setDocuments((previous) =>
         previous.filter(

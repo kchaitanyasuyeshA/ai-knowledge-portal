@@ -9,6 +9,8 @@ export interface CompanyPolicy {
   document_id: string
   title: string
   version: string
+  access_level: "employee" | "admin"
+  active: boolean
   file_name: string
   policy_category: string | null
   publication_status: PolicyPublicationStatus
@@ -18,6 +20,11 @@ export interface CompanyPolicy {
   published_at: string | null
   processed_at: string | null
   created_at: string
+}
+
+export interface CompanyPolicyUpdateRequest {
+  active?: boolean
+  access_level?: "employee" | "admin"
 }
 
 export interface CompanyPolicyListResponse {

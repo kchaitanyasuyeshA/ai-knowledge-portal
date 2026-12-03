@@ -9,6 +9,7 @@ export interface AdminDocument {
   access_level: DocumentAccessLevel
   active: boolean
   file_name: string
+  document_type: "knowledge" | "policy"
   created_at: string
 }
 

@@ -13,6 +13,7 @@ class DocumentResponse(BaseModel):
     access_level: Literal["employee", "admin"]
     active: bool
     file_name: str
+    document_type: Literal["knowledge", "policy"]
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

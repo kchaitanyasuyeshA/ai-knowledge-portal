@@ -5,12 +5,14 @@ import {
   Clock3,
   Download,
   FileText,
+  Trash2,
   Search,
   Upload,
 } from "lucide-react"
 
 import {
   downloadAdminCompanyPolicy,
+  deleteAdminCompanyPolicy,
   getAdminCompanyPolicies,
   publishCompanyPolicy,
   uploadCompanyPolicy,
@@ -189,6 +191,27 @@ export default function CompanyPoliciesSection() {
       setSuccess("Policy download started.")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to download policy.")
+    } finally {
+      setActionId(null)
+    }
+  }
+
+  async function handleDelete(policy: CompanyPolicy) {
+    const confirmed = window.confirm(
+      `Delete "${policy.title}"? This removes the policy, its indexed content, and its stored file. This cannot be undone.`,
+    )
+    if (!confirmed) return
+
+    setError("")
+    setSuccess("")
+    setActionId(policy.id)
+
+    try {
+      await deleteAdminCompanyPolicy(policy.id)
+      setPolicies((current) => current.filter((item) => item.id !== policy.id))
+      setSuccess(`"${policy.title}" was deleted successfully.`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete policy.")
     } finally {
       setActionId(null)
     }
@@ -430,6 +453,16 @@ export default function CompanyPoliciesSection() {
                           onClick={() => void handleDownload(policy)}
                         >
                           <Download size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="company-policy-download-button"
+                          disabled={actionId === policy.id}
+                          title="Delete company policy"
+                          aria-label={`Delete ${policy.title}`}
+                          onClick={() => void handleDelete(policy)}
+                        >
+                          <Trash2 size={16} />
                         </button>
                       </div>
                     </td>

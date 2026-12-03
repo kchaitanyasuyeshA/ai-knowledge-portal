@@ -3,6 +3,7 @@ import { apiRequest } from "./client"
 import type {
   CompanyPolicy,
   CompanyPolicyListResponse,
+  CompanyPolicyUpdateRequest,
   EmployeeCompanyPolicyListResponse,
 } from "../types/companyPolicy"
 
@@ -39,6 +40,33 @@ export async function publishCompanyPolicy(
     {
       method: "POST",
     },
+  )
+}
+
+export async function getAdminCompanyPolicy(
+  policyId: string,
+): Promise<CompanyPolicy> {
+  return apiRequest<CompanyPolicy>(
+    `${ADMIN_POLICIES_ENDPOINT}/${encodeURIComponent(policyId)}`,
+  )
+}
+
+export async function updateAdminCompanyPolicy(
+  policyId: string,
+  updates: CompanyPolicyUpdateRequest,
+): Promise<CompanyPolicy> {
+  return apiRequest<CompanyPolicy>(
+    `${ADMIN_POLICIES_ENDPOINT}/${encodeURIComponent(policyId)}`,
+    { method: "PATCH", body: JSON.stringify(updates) },
+  )
+}
+
+export async function deleteAdminCompanyPolicy(
+  policyId: string,
+): Promise<{ message: string; document_id: string; title: string }> {
+  return apiRequest(
+    `${ADMIN_POLICIES_ENDPOINT}/${encodeURIComponent(policyId)}`,
+    { method: "DELETE" },
   )
 }
 

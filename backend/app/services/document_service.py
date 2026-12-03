@@ -10,10 +10,18 @@ from app.models.knowledge import Document, DocumentChunk
 
 
 def list_documents(db: Session) -> list[Document]:
-    """Return all documents ordered by document ID."""
+    """Return knowledge records and published policies for the admin KB view."""
 
     return db.scalars(
-        select(Document).order_by(Document.document_id)
+        select(Document)
+        .where(
+            (Document.document_type == "knowledge")
+            | (
+                (Document.document_type == "policy")
+                & (Document.publication_status == "published")
+            )
+        )
+        .order_by(Document.document_id)
     ).all()
 
 

@@ -1,8 +1,9 @@
 
 from datetime import datetime
 from uuid import UUID
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class CompanyPolicyResponse(BaseModel):
@@ -10,6 +11,8 @@ class CompanyPolicyResponse(BaseModel):
     document_id: str
     title: str
     version: str
+    access_level: Literal["employee", "admin"]
+    active: bool
     file_name: str
     policy_category: str | None
     publication_status: str
@@ -21,6 +24,19 @@ class CompanyPolicyResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CompanyPolicyUpdateRequest(BaseModel):
+    active: bool | None = None
+    access_level: Literal["employee", "admin"] | None = None
+
+    @model_validator(mode="after")
+    def validate_update_fields(self):
+        if not self.model_fields_set or all(
+            getattr(self, field) is None for field in self.model_fields_set
+        ):
+            raise ValueError("At least one non-null update field is required.")
+        return self
 
 
 class CompanyPolicyListResponse(BaseModel):

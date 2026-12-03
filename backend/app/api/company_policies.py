@@ -28,6 +28,7 @@ from app.models.user import User
 from app.schemas.company_policy import (
     CompanyPolicyListResponse,
     CompanyPolicyResponse,
+    CompanyPolicyUpdateRequest,
     EmployeePolicyListResponse,
     EmployeePolicyResponse,
 )
@@ -228,6 +229,97 @@ def list_company_policies(
         "policies": policies,
         "total": len(policies),
     }
+
+
+@admin_router.patch(
+    "/{policy_id}",
+    response_model=CompanyPolicyResponse,
+)
+def update_company_policy(
+    policy_id: UUID,
+    request: CompanyPolicyUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    policy = _get_policy_or_404(db=db, policy_id=policy_id)
+    updates = request.model_dump(exclude_unset=True)
+    changes = {}
+
+    for field, new_value in updates.items():
+        old_value = getattr(policy, field)
+        if old_value != new_value:
+            changes[field] = {"old": old_value, "new": new_value}
+
+    if not changes:
+        return policy
+
+    try:
+        for field, change in changes.items():
+            setattr(policy, field, change["new"])
+
+        _record_policy_audit(
+            db=db,
+            admin=current_user,
+            action="company_policy.updated",
+            policy=policy,
+            extra_details={"changes": changes},
+        )
+        db.commit()
+        db.refresh(policy)
+    except Exception:
+        db.rollback()
+        raise
+
+    return policy
+
+
+@admin_router.delete("/{policy_id}")
+def delete_company_policy(
+    policy_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Delete a policy record, its indexed chunks, and its stored file."""
+    policy = _get_policy_or_404(db=db, policy_id=policy_id)
+    storage_key = policy.storage_key
+    deleted_details = {
+        "policy_id": str(policy.id),
+        "document_id": policy.document_id,
+        "title": policy.title,
+        "file_name": policy.file_name,
+        "publication_status": policy.publication_status,
+    }
+
+    try:
+        chunks = db.scalars(
+            select(DocumentChunk).where(
+                DocumentChunk.document_id == policy.id
+            )
+        ).all()
+        for chunk in chunks:
+            db.delete(chunk)
+
+        db.add(
+            AuditLog(
+                user_id=current_user.id,
+                action="company_policy.deleted",
+                trace_id=get_request_id(),
+                details=deleted_details,
+            )
+        )
+        db.delete(policy)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    if storage_key:
+        try:
+            delete_policy_file(storage_key)
+        except FileNotFoundError:
+            pass
+
+    return {"message": "Company policy deleted successfully.", **deleted_details}
 
 
 @admin_router.get(

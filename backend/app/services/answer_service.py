@@ -11,7 +11,7 @@ ABSTAIN_MESSAGE = (
 )
 
 CITATION_PATTERN = re.compile(
-    r"\[((?:D\d{2}|POL-[A-F0-9]{12})),\s*v((?:D\d{2}|\d+(?:\.\d+)*))\]"
+    r"\[\s*((?:D\d{2}|POL-[A-F0-9]{12})),\s*v((?:D\d{2}|\d+(?:\.\d+)*))\s*\]"
 )
 TIME_PATTERN = re.compile(
     r"\b(?:(\d{1,2}):(\d{2})\s*(AM|PM)?|(\d{1,2})\s*(AM|PM))\b",

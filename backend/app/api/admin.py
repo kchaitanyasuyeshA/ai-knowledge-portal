@@ -81,7 +81,7 @@ def get_document_details(
 ):
     document = get_document(db, document_id)
 
-    if document is None:
+    if document is None  or document.document_type != "knowledge":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document not found.",

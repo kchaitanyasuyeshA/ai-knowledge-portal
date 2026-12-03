@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   AlertCircle,
@@ -7,7 +8,9 @@ import {
   FileText,
   Trash2,
   Search,
+  Settings2,
   Upload,
+  X,
 } from "lucide-react"
 
 import {
@@ -15,11 +18,13 @@ import {
   deleteAdminCompanyPolicy,
   getAdminCompanyPolicies,
   publishCompanyPolicy,
+  updateAdminCompanyPolicy,
   uploadCompanyPolicy,
 } from "../api/companyPolicies"
 
 import type {
   CompanyPolicy,
+  CompanyPolicyUpdateRequest,
   PolicyPublicationStatus,
 } from "../types/companyPolicy"
 
@@ -73,6 +78,14 @@ export default function CompanyPoliciesSection() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
+
+  const [selectedPolicy, setSelectedPolicy] =
+    useState<CompanyPolicy | null>(null)
+  const [editActive, setEditActive] = useState(true)
+  const [editAccess, setEditAccess] =
+    useState<"employee" | "admin">("employee")
+  const [savingChanges, setSavingChanges] = useState(false)
+  const [saveError, setSaveError] = useState("")
 
   const loadPolicies = useCallback(async () => {
     setError("")
@@ -217,6 +230,73 @@ export default function CompanyPoliciesSection() {
     }
   }
 
+  function handleOpenManage(policy: CompanyPolicy) {
+    setSelectedPolicy(policy)
+    setEditActive(policy.active)
+    setEditAccess(policy.access_level)
+    setSaveError("")
+    setError("")
+    setSuccess("")
+  }
+
+  function handleCloseManage() {
+    if (savingChanges) return
+
+    setSelectedPolicy(null)
+    setSaveError("")
+  }
+
+  async function handleSavePolicyChanges() {
+    if (!selectedPolicy) return
+
+    setSaveError("")
+    setError("")
+    setSuccess("")
+
+    const updates: CompanyPolicyUpdateRequest = {}
+
+    if (editActive !== selectedPolicy.active) {
+      updates.active = editActive
+    }
+
+    if (editAccess !== selectedPolicy.access_level) {
+      updates.access_level = editAccess
+    }
+
+    if (Object.keys(updates).length === 0) {
+      setSaveError("No changes to save.")
+      return
+    }
+
+    setSavingChanges(true)
+
+    try {
+      const updatedPolicy = await updateAdminCompanyPolicy(
+        selectedPolicy.id,
+        updates,
+      )
+
+      setPolicies((currentPolicies) =>
+        currentPolicies.map((policy) =>
+          policy.id === updatedPolicy.id ? updatedPolicy : policy,
+        ),
+      )
+
+      setSelectedPolicy(null)
+      setSuccess(
+        `"${updatedPolicy.title}" settings updated successfully.`,
+      )
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update policy settings.",
+      )
+    } finally {
+      setSavingChanges(false)
+    }
+  }
+
   const publishedCount = policies.filter(
     (item) => item.publication_status === "published",
   ).length
@@ -304,7 +384,9 @@ export default function CompanyPoliciesSection() {
                 onChange={(event) => setFile(event.target.files?.[0] || null)}
                 required
               />
-              <small>Any file type is accepted. Text extraction depends on the file format.</small>
+              <small>
+                Any file type is accepted. Text extraction depends on the file format.
+              </small>
             </label>
           </div>
 
@@ -426,6 +508,17 @@ export default function CompanyPoliciesSection() {
                     <td>{formatDate(policy.created_at)}</td>
                     <td>
                       <div className="company-policy-row-actions">
+                        <button
+                          type="button"
+                          className="company-policy-manage-button"
+                          disabled={actionId === policy.id || savingChanges}
+                          title="Manage policy settings"
+                          onClick={() => handleOpenManage(policy)}
+                        >
+                          <Settings2 size={15} />
+                          Manage
+                        </button>
+
                         {policy.publication_status === "ready" && (
                           <button
                             type="button"
@@ -473,6 +566,116 @@ export default function CompanyPoliciesSection() {
           </div>
         )}
       </section>
+
+      {selectedPolicy && (
+        <div
+          className="company-policy-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              handleCloseManage()
+            }
+          }}
+        >
+          <section
+            className="company-policy-manage-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="company-policy-manage-title"
+          >
+            <div className="company-policy-modal-header">
+              <div>
+                <h2 id="company-policy-manage-title">Manage Company Policy</h2>
+                <p>Update access permissions and policy availability.</p>
+              </div>
+              <button
+                type="button"
+                className="company-policy-modal-close"
+                onClick={handleCloseManage}
+                disabled={savingChanges}
+                aria-label="Close manage policy window"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="company-policy-modal-details">
+              <strong>{selectedPolicy.title}</strong>
+              <span>
+                {selectedPolicy.document_id} · Version {selectedPolicy.version}
+              </span>
+              <span>{selectedPolicy.file_name}</span>
+            </div>
+
+            <div className="company-policy-manage-field">
+              <label htmlFor="company-policy-access">
+                Access Permission
+              </label>
+              <select
+                id="company-policy-access"
+                value={editAccess}
+                onChange={(event) =>
+                  setEditAccess(event.target.value as "employee" | "admin")
+                }
+                disabled={savingChanges}
+              >
+                <option value="employee">Employee access</option>
+                <option value="admin">Admin only</option>
+              </select>
+              <small>
+                Employee access makes the published policy available to employees.
+                Admin only restricts it to administrators.
+              </small>
+            </div>
+
+            <div className="company-policy-manage-field">
+              <label htmlFor="company-policy-active">
+                Policy Status
+              </label>
+              <select
+                id="company-policy-active"
+                value={editActive ? "active" : "inactive"}
+                onChange={(event) =>
+                  setEditActive(event.target.value === "active")
+                }
+                disabled={savingChanges}
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <small>
+                Inactive policies are excluded from employee policy access and retrieval.
+              </small>
+            </div>
+
+            {saveError && (
+              <div className="admin-error-banner" role="alert">
+                <AlertCircle size={17} />
+                <span>{saveError}</span>
+              </div>
+            )}
+
+            <div className="company-policy-modal-actions">
+              <button
+                type="button"
+                className="company-policy-cancel-button"
+                onClick={handleCloseManage}
+                disabled={savingChanges}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="company-policy-primary-button"
+                onClick={() => void handleSavePolicyChanges()}
+                disabled={savingChanges}
+              >
+                {savingChanges ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

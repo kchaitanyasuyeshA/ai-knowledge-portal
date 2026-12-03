@@ -231,48 +231,6 @@ def list_company_policies(
     }
 
 
-@admin_router.patch(
-    "/{policy_id}",
-    response_model=CompanyPolicyResponse,
-)
-def update_company_policy(
-    policy_id: UUID,
-    request: CompanyPolicyUpdateRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin),
-):
-    policy = _get_policy_or_404(db=db, policy_id=policy_id)
-    updates = request.model_dump(exclude_unset=True)
-    changes = {}
-
-    for field, new_value in updates.items():
-        old_value = getattr(policy, field)
-        if old_value != new_value:
-            changes[field] = {"old": old_value, "new": new_value}
-
-    if not changes:
-        return policy
-
-    try:
-        for field, change in changes.items():
-            setattr(policy, field, change["new"])
-
-        _record_policy_audit(
-            db=db,
-            admin=current_user,
-            action="company_policy.updated",
-            policy=policy,
-            extra_details={"changes": changes},
-        )
-        db.commit()
-        db.refresh(policy)
-    except Exception:
-        db.rollback()
-        raise
-
-    return policy
-
-
 @admin_router.delete("/{policy_id}")
 def delete_company_policy(
     policy_id: UUID,
@@ -335,6 +293,63 @@ def get_company_policy(
         db=db,
         policy_id=policy_id,
     )
+
+
+@admin_router.patch(
+    "/{policy_id}",
+    response_model=CompanyPolicyResponse,
+)
+def update_company_policy(
+    policy_id: UUID,
+    payload: CompanyPolicyUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    policy = _get_policy_or_404(
+        db=db,
+        policy_id=policy_id,
+    )
+
+    changes = {}
+
+    if payload.active is not None:
+        if policy.active != payload.active:
+            changes["active"] = {
+                "old": policy.active,
+                "new": payload.active,
+            }
+            policy.active = payload.active
+
+    if payload.access_level is not None:
+        if policy.access_level != payload.access_level:
+            changes["access_level"] = {
+                "old": policy.access_level,
+                "new": payload.access_level,
+            }
+            policy.access_level = payload.access_level
+
+    if not changes:
+        return policy
+
+    try:
+        _record_policy_audit(
+            db=db,
+            admin=current_user,
+            action="company_policy.updated",
+            policy=policy,
+            extra_details={
+                "changes": changes,
+            },
+        )
+
+        db.commit()
+        db.refresh(policy)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return policy
 
 
 @admin_router.post(

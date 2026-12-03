@@ -1,7 +1,7 @@
 
 from datetime import datetime
-from uuid import UUID
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -32,10 +32,14 @@ class CompanyPolicyUpdateRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_update_fields(self):
-        if not self.model_fields_set or all(
-            getattr(self, field) is None for field in self.model_fields_set
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided.")
+
+        if all(
+            getattr(self, field) is None
+            for field in self.model_fields_set
         ):
-            raise ValueError("At least one non-null update field is required.")
+            raise ValueError("Update values cannot be null.")
         return self
 
 
